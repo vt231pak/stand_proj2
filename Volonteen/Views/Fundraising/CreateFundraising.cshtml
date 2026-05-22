@@ -1,0 +1,40 @@
+﻿@model Volonteen.Models.Fundraising
+<h2>Створення новго збору</h2>
+
+<form method="post" asp-action="CreateFundraising">
+    <div class="form-group">
+        <label asp-for="Name">Назва збору</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Description">Опис збору</label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="GoalAmount">Цільова сума</label>
+        <input asp-for="GoalAmount" class="form-control" />
+        <span asp-validation-for="GoalAmount" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CategoryId">Категорія</label>
+        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control">
+            <option value="">Оберіть категорію</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Створити</button>
+            <a asp-action="Index" class="btn btn-secondary">Назад до списку</a>
+
+    </div>
+</form>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

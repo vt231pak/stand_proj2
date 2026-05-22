@@ -1,0 +1,17 @@
+﻿@model IEnumerable<Volonteen.Models.Category>
+@{
+    string? selectedCategory = ViewBag.SelectedCategory as string;
+}
+
+<div class="d-grid gap-2">
+    @foreach (var category in Model)
+    {
+            <a class="btn @(category.Name == selectedCategory ? "btn-primary" : "btn-outline-primary")"
+               asp-controller="Home"
+               asp-action="Index"
+               asp-route-type="@ViewBag.CurrentType"
+               asp-route-category="@category.Name">
+                    @category.Name
+            </a>
+    }
+</div>

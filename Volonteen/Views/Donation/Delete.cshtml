@@ -1,0 +1,15 @@
+﻿@model Volonteen.Models.Donation
+
+<h2>Видалити пожертву?</h2>
+
+<div>
+    <h4>Пожертва на: @Model.Fundraising?.Name</h4>
+    <p>Сума: @Model.Amount.ToString("N2") грн</p>
+    <p>Дата: @Model.Date.ToString("dd.MM.yyyy")</p>
+</div>
+
+<form asp-action="Delete" method="post" onsubmit="return confirm('Ви впевнені, що хочете видалити цю пожертву?');">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-action="Index" class="btn btn-secondary">Відмінити</a>
+</form>

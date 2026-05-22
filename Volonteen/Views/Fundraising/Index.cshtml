@@ -1,0 +1,41 @@
+﻿@model Volonteen.Models.ViewModels.FundraisingListViewModel
+
+<h2 class="d-flex justify-content-between align-items-center">
+    Збір коштів
+    <div>
+        <a asp-controller="Donation" asp-action="Index" class="btn btn-primary mb-3 me-2">Сторінка донатів</a>
+        <a asp-controller="Fundraising" asp-action="CreateFundraising" class="btn btn-success mb-3">Створити збір</a>
+    </div>
+</h2>
+
+
+
+@foreach (var fund in Model.Fundraisings)
+{
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">@fund.Name</h5>
+                    <p class="card-text">@fund.Description</p>
+                        <p class="card-text"><strong>Ціль:</strong> @fund.GoalAmount грн</p>
+
+        <a asp-controller="Fundraising" asp-action="Details" asp-route-id="@fund.Id" class="btn btn-info btn-sm">Деталі</a>
+        <a asp-controller="Fundraising" asp-action="EditFundraising" asp-route-id="@fund.Id" class="btn btn-warning btn-sm">Редагувати</a>
+        <a asp-controller="Fundraising" asp-action="DeleteFundraising" asp-route-id="@fund.Id" class="btn btn-danger btn-sm">Видалити</a>
+
+                </div>
+            </div>
+}
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        @for (int i = 1; i <= Model.PagingInfo.TotalPages; i++)
+        {
+            var activeClass = i == Model.PagingInfo.CurrentPage ? "active" : "";
+            var url = Url.Action("Index", new { type = "fundraisings", page = i, category = Model.CurrentCategory });
+
+                    <li class="page-item @activeClass">
+                        <a class="page-link" href="@url">@i</a>
+                    </li>
+        }
+    </ul>
+</nav>

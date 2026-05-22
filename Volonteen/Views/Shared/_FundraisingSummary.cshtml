@@ -1,0 +1,35 @@
+﻿@model Volonteen.Models.Fundraising
+
+<div class="card h-100 d-flex flex-column">
+    <div class="card-body d-flex flex-column">
+        <h5 class="card-title">@Model.Name</h5>
+        <p class="card-text flex-grow-1">@Model.Description</p>
+        <p><strong>Категорія: </strong>
+            <a href="@Url.Action("Index", new { type = "fundraisings", category = Model.Category?.Name })">
+                @Model.Category?.Name
+            </a>
+        </p>
+        <p><strong>Ціль: </strong>@Model.GoalAmount.ToString("C")</p>
+        <p><strong>Зібрано: </strong>@Model.RaisedAmount.ToString("C")</p>
+        <p><strong>Статус: </strong>
+            <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                @(Model.IsActive ? "Активний" : "Неактивний")
+            </span>
+        </p>
+
+        <div class="mt-auto">
+            @if (Model.IsActive)
+            {
+                    <form method="post" asp-action="Join" asp-controller="Home">
+                        <input type="hidden" name="type" value="fundraising" />
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-primary">Долучитись</button>
+                    </form>
+            }
+            else
+            {
+                    <button class="btn btn-secondary" disabled>Збір Закрито</button>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+﻿@{
+    var path = Context.Request.Path.Value?.ToLower();
+    var noSidebarPaths = new List<string> { "/account/profile", "/admin/users" };
+
+    var noMenuPaths = new List<string> { "/account/login", "/account/register" };
+
+    bool hideMenu = noMenuPaths.Any(p => path.StartsWith(p));
+    bool hideSidebar = noSidebarPaths.Any(p => path.StartsWith(p));
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Volonteen</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+</head>
+<body>
+
+    @if (!hideMenu)
+    {
+        <header class="bg-primary text-white py-4 shadow-sm">
+            <div class="container d-flex justify-content-between align-items-center">
+                <h1 class="mb-0">Volonteen</h1>
+                <nav>
+                    <ul class="nav">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" href="@Url.Action("Index", "Home", new { type = "events", page = 1 })">Події</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" href="@Url.Action("Index", "Home", new { type = "fundraisings", page = 1 })">Збори</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" href="@Url.Action("Profile", "Account")">Профіль</a>
+                                </li>
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="@Url.Action("Index", "Fundraising")">Меню Редагування</a>
+                        </li>
+                        <li class="nav-item">
+                           <a class="nav-link text-white" href="@Url.Action("Users", "Admin")">Користувачі</a>
+
+                                    </li>
+                                    }
+
+                                <li class="nav-item">
+                                    <form method="post" asp-controller="Account" asp-action="Logout">
+                                        <button type="submit" class="btn btn-link nav-link text-white">Вийти</button>
+                                    </form>
+                                </li>
+
+                        }
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <div class="container mt-4">
+            <div class="row">
+                @if (!hideSidebar)
+                {
+                        <div class="col-md-3 mb-4">
+                        @await Component.InvokeAsync("NavigationMenu")
+                        </div>
+                        <div class="col-md-9">
+                        @RenderBody()
+                        </div>
+                }
+                else
+                {
+                        <div class="col-12">
+                        @RenderBody()
+                        </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="container mt-4">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    }
+
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

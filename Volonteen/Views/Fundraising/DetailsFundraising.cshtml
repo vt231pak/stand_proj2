@@ -1,0 +1,18 @@
+﻿@model Volonteen.Models.Fundraising
+
+<h2>Деталі збору коштів</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Name</h5>
+        <p class="card-text">@Model.Description</p>
+        <p class="card-text"><strong>Цільова сума:</strong> @Model.GoalAmount грн</p>
+        <p class="card-text"><strong>Наразі зібрано:</strong> @Model.RaisedAmount грн</p>
+        <p class="card-text"><strong>Категорія:</strong> @Model.Category?.Name</p>
+    </div>
+</div>
+
+            <a asp-action="Index" class="btn btn-secondary">Назад до списку</a>
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

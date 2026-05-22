@@ -1,0 +1,37 @@
+﻿@model List<Volonteen.Models.ViewModels.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Користувачі";
+}
+
+
+<div class="container" style="max-width: 600px;">
+    <form method="post" asp-action="UpdateUserRoles">
+        <table class="table table-bordered table-sm">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th style="width: 100px;">Адмін</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                            <tr>
+                                <td>
+                            @Model[i].Email
+                                    <input type="hidden" asp-for="@Model[i].Id" />
+                                    <input type="hidden" asp-for="@Model[i].Email" />
+                                </td>
+                                <td class="text-center">
+                                    <input asp-for="@Model[i].IsAdmin" />
+                                </td>
+                            </tr>
+                }
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary">Зберегти ролі</button>
+        <a asp-controller="Home" asp-action="Index" asp-route-type="events" asp-route-page="1" class="btn btn-secondary">Назад до списку</a>
+    </form>
+</div>

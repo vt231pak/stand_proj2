@@ -1,0 +1,36 @@
+﻿@model Volonteen.Models.Donation
+
+<h2>Нова пожертва</h2>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="Amount">Сума</label>
+        <input asp-for="Amount" class="form-control" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Date">Дата</label>
+        <input asp-for="Date" class="form-control" type="date" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="FundraisingId">Пожертва на</label>
+        <select asp-for="FundraisingId" asp-items="@(new SelectList(ViewBag.Fundraisings, "Id", "Name"))" class="form-control">
+            <option value="">Оберіть збір</option>
+        </select>
+        <span asp-validation-for="FundraisingId" class="text-danger"></span>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Створити</button>
+        <a asp-action="Index" class="btn btn-secondary">Назад</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

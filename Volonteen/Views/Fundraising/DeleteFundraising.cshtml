@@ -1,0 +1,25 @@
+﻿@model Volonteen.Models.Fundraising
+
+@{
+    ViewData["Title"] = "Видалити збір коштів";
+}
+
+<h2>Видалити збір коштів</h2>
+
+<h3>Ви впевнені, що хочете видалити цей збір?</h3>
+
+<div>
+    <h4>@Model.Name</h4>
+    <p>@Model.Description</p>
+    <p><strong>Цільова сума:</strong> @Model.GoalAmount грн</p>
+</div>
+
+<form asp-action="DeleteFundraising" method="post" onsubmit="return confirm('Ви впевнені, що хочете видалити цей збір коштів?');">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+</form>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

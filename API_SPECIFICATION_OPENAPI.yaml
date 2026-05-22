@@ -1,0 +1,363 @@
+openapi: 3.0.0
+info:
+  title: Volonteen API
+  description: Volunteer & Charity Management Platform API
+  version: 1.0.0
+  contact:
+    name: Volonteen Support
+    email: support@volonteen.com
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:5000
+    description: Development Server
+  - url: https://api.volonteen.com
+    description: Production Server
+
+tags:
+  - name: Authentication
+    description: User authentication endpoints
+  - name: Events
+    description: Event management endpoints
+
+paths:
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User Login
+      description: |
+        Authenticates a user with email/username and password.
+        Returns a JWT token that must be used in the Authorization header for subsequent requests.
+
+        **JWT Token Expiration:** 3 hours
+        **Token Format:** Bearer {token}
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              success:
+                summary: Valid credentials
+                value:
+                  userName: "john.doe@example.com"
+                  password: "SecurePass123"
+      responses:
+        '200':
+          description: Login successful, JWT token returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              examples:
+                success:
+                  summary: Successful login response
+                  value:
+                    token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwidW5pcXVlX25hbWUiOiJqb2huLmRvZUBleGFtcGxlLmNvbSIsImp0aSI6IjU1ZmQ3NjQzLWIzYjItNDIzZS05MmU3LWNlOGY0YTdkYzg5ZiIsImlhdCI6MTcxNjM5MDAwMH0"
+                    expiration: "2026-05-22T22:00:00Z"
+        '400':
+          description: Bad request - missing or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingCredentials:
+                  summary: Missing credentials
+                  value:
+                    error: "Username and password must be provided."
+        '401':
+          description: Unauthorized - invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidCredentials:
+                  summary: Invalid username or password
+                  value:
+                    error: "Invalid username or password"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/events:
+    get:
+      tags:
+        - Events
+      summary: Get All Events
+      description: |
+        Retrieves a list of all available volunteer events.
+
+        **Authentication Required:** Yes (JWT Token)
+
+        Returns event information including:
+        - Event ID
+        - Event title and description
+        - Location and date/time
+        - Current status
+        - Participant count
+      operationId: getAllEvents
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Page number for pagination (optional)
+          required: false
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: pageSize
+          in: query
+          description: Number of events per page (optional)
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: status
+          in: query
+          description: Filter by event status (optional)
+          required: false
+          schema:
+            type: string
+            enum: [scheduled, ongoing, completed, cancelled]
+      responses:
+        '200':
+          description: Successfully retrieved all events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventListResponse'
+              examples:
+                success:
+                  summary: Successful response with events
+                  value:
+                    count: 2
+                    page: 1
+                    totalPages: 1
+                    events:
+                      - eventID: 1
+                        title: "Community Garden Cleanup"
+                        description: "Help us clean and maintain the community garden in downtown area"
+                        location: "123 Main Street, Downtown"
+                        eventDate: "2026-05-25T09:00:00Z"
+                        createdDate: "2026-05-20T10:30:00Z"
+                        status: "scheduled"
+                        participantCount: 12
+                      - eventID: 2
+                        title: "Local Food Bank Sorting"
+                        description: "Assist in sorting and organizing donations at our local food bank"
+                        location: "456 Oak Avenue, Warehouse District"
+                        eventDate: "2026-05-28T14:00:00Z"
+                        createdDate: "2026-05-18T15:45:00Z"
+                        status: "scheduled"
+                        participantCount: 8
+        '401':
+          description: Unauthorized - invalid or missing JWT token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingToken:
+                  summary: Missing authorization header
+                  value:
+                    error: "Authorization header missing"
+                invalidToken:
+                  summary: Invalid or expired token
+                  value:
+                    error: "Invalid token"
+        '400':
+          description: Bad request - invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidPage:
+                  summary: Invalid page parameter
+                  value:
+                    error: "Page must be greater than 0"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - userName
+        - password
+      properties:
+        userName:
+          type: string
+          format: email
+          description: User's email address or username
+          example: "john.doe@example.com"
+        password:
+          type: string
+          format: password
+          description: User's password (minimum 8 characters)
+          example: "SecurePass123"
+      additionalProperties: false
+
+    LoginResponse:
+      type: object
+      required:
+        - token
+        - expiration
+      properties:
+        token:
+          type: string
+          description: JWT access token for authenticated requests
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        expiration:
+          type: string
+          format: date-time
+          description: Token expiration timestamp (UTC)
+          example: "2026-05-22T22:00:00Z"
+
+    Event:
+      type: object
+      required:
+        - eventID
+        - title
+        - location
+        - eventDate
+        - status
+      properties:
+        eventID:
+          type: integer
+          format: int32
+          description: Unique event identifier
+          example: 1
+        title:
+          type: string
+          description: Event title
+          example: "Community Garden Cleanup"
+        description:
+          type: string
+          description: Detailed event description
+          example: "Help us clean and maintain the community garden in downtown area"
+        location:
+          type: string
+          description: Event location
+          example: "123 Main Street, Downtown"
+        eventDate:
+          type: string
+          format: date-time
+          description: Event date and time (ISO 8601 format)
+          example: "2026-05-25T09:00:00Z"
+        createdDate:
+          type: string
+          format: date-time
+          description: Event creation timestamp (ISO 8601 format)
+          example: "2026-05-20T10:30:00Z"
+        status:
+          type: string
+          enum:
+            - scheduled
+            - ongoing
+            - completed
+            - cancelled
+          description: Current event status
+          example: "scheduled"
+        participantCount:
+          type: integer
+          format: int32
+          description: Number of registered participants
+          example: 12
+        capacity:
+          type: integer
+          format: int32
+          description: Maximum participant capacity
+          example: 50
+
+    EventListResponse:
+      type: object
+      required:
+        - count
+        - page
+        - totalPages
+        - events
+      properties:
+        count:
+          type: integer
+          format: int32
+          description: Number of events in current response
+          example: 2
+        page:
+          type: integer
+          format: int32
+          description: Current page number
+          example: 1
+        totalPages:
+          type: integer
+          format: int32
+          description: Total number of pages available
+          example: 5
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+          description: List of events
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Invalid credentials"
+        details:
+          type: string
+          description: Additional error details (optional)
+          example: "Username or password is incorrect"
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp (optional)
+          example: "2026-05-22T10:00:00Z"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT Bearer token obtained from login endpoint.
+
+        **Header Format:** `Authorization: Bearer {token}`
+
+        **Token Claims:**
+        - sub: User ID
+        - unique_name: Username/Email
+        - jti: Token ID
+
+        **Token Expiration:** 3 hours from issuance
+
+security:
+  - bearerAuth: []
+
+x-internal-notes: |
+  - All endpoints return UTC timestamps in ISO 8601 format
+  - Pagination is optional; defaults to page 1 with 20 items per page
+  - Status codes follow RESTful conventions
+  - All POST/PUT requests require Content-Type: application/json

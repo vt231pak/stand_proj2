@@ -1,0 +1,9 @@
+﻿@model Volonteen.Models.Event
+
+<h2>@Model.Title</h2>
+<p>@Model.Description</p>
+@if (ViewBag.Message != null)
+{
+        <div class="alert alert-info">@ViewBag.Message</div>
+<a asp-action="Index" asp-controller="Home" class="btn btn-secondary mt-3">Повернутись назад</a>
+}
